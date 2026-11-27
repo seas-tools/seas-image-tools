@@ -47,12 +47,25 @@ analysis = Analysis(
     runtime_hooks=[],
     # The Qt WebEngine/Pdf/3D modules are unused (this app only needs
     # QtCore/QtGui/QtWidgets); tkinter and the dev tooling are likewise dead
-    # weight in a frozen build.
+    # weight in a frozen build. pandas/scipy/numba/pyarrow/sklearn/matplotlib
+    # never appear in this app's import chain - they only exist as optional
+    # dependencies of other installed packages, and PyInstaller would bundle
+    # them (~350 MB) unless excluded. rembg's alpha-matting path is the only
+    # thing that could import pymatting/scipy, and this app never enables it.
     excludes=[
         "tkinter",
         "pytest",
         "setuptools",
         "pip",
+        "pandas",
+        "pyarrow",
+        "scipy",
+        "numba",
+        "llvmlite",
+        "sklearn",
+        "matplotlib",
+        "pymatting",
+        "IPython",
         "PySide6.QtWebEngineCore",
         "PySide6.QtWebEngineWidgets",
         "PySide6.QtWebChannel",
