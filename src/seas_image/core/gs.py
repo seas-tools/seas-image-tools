@@ -25,11 +25,9 @@ _EXECUTABLES = ("gswin64c", "gswin32c", "gs")
 
 _WELL_KNOWN_GLOBS = (
     r"C:\Program Files\gs\gs*\bin\gswin64c.exe",
-    r"C:\Program Files (x86)\gs\gs*\bin\gswin32c.exe",
     r"C:\Program Files (x86)\gs\gs*\bin\gswin64c.exe",
+    r"C:\Program Files (x86)\gs\gs*\bin\gswin32c.exe",
     r"D:\Program Files\gs\gs*\bin\gswin64c.exe",
-    r"D:\ghostscript\gs*\bin\gswin64c.exe",
-    r"E:\ghostscript\gs*\bin\gswin64c.exe",
 )
 
 
