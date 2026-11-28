@@ -15,10 +15,23 @@ tab, press the button, double-click a result row to reveal the output.
 
 ## Install
 
+### Download and run
+
+No installer, no Python, no admin rights.
+
+1. Download **`SeasImageTools-1.0.0-win64.zip`** from the
+   [latest release](https://github.com/nicabisha/seas-image-tools/releases/latest).
+2. Extract it anywhere, e.g. `D:\Tools\SeasImageTools`.
+3. Run **`SeasImageTools.exe`**.
+
+Keep the folder together - the `.exe` needs the `_internal` folder beside it.
+
+### From source
+
 Requires Python 3.11+.
 
 ```bat
-git clone <this-repo> seas-image-tools
+git clone https://github.com/nicabisha/seas-image-tools.git seas-image-tools
 cd seas-image-tools
 python -m pip install -e .[dev]
 ```
