@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test / ${{ matrix.os }} / py${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install Ghostscript (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ghostscript
+
+      - name: Install Ghostscript (Windows)
+        if: runner.os == 'Windows'
+        run: choco install ghostscript -y --no-progress
+
+      - name: Install the package
+        run: python -m pip install -e ".[dev]"
+
+      - name: Run the test suite
+        run: python -m pytest tests -q
+
+  build-windows:
+    name: frozen build / windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Install build dependencies
+        run: python -m pip install -e ".[build]"
+
+      - name: Build
+        run: python -m PyInstaller build\seas-image.spec --noconfirm --distpath build\dist --workpath build\work
+
+      - name: Verify the frozen build
+        shell: pwsh
+        run: |
+          $dir = "build\dist\SeasImageTools"
+          $exe = Join-Path $dir "SeasImageTools.exe"
+          if (-not (Test-Path $exe)) { throw "Missing executable" }
+          $p = Start-Process -FilePath $exe -PassThru
+          Start-Sleep -Seconds 12
+          if (-not (Get-Process -Id $p.Id -ErrorAction SilentlyContinue)) {
+            throw "The application exited during startup"
+          }
+          Stop-Process -Id $p.Id -Force
+          "Frozen build launched successfully."
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SeasImageTools-win64
+          path: build/dist/SeasImageTools
+          retention-days: 14
